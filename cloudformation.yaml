@@ -1,0 +1,294 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Shopme static website: S3 bucket with static website hosting enabled,
+  served exclusively through a CloudFront distribution with OAC.
+  Direct public access to S3 is blocked; all traffic goes via CloudFront.
+  A WAF Web ACL with the AWS managed SQL injection rule is attached to the
+  CloudFront distribution.
+
+  IMPORTANT: This stack must be deployed in us-east-1 (N. Virginia).
+  CloudFront WAF Web ACLs (Scope: CLOUDFRONT) are a global resource that
+  AWS only accepts in the us-east-1 control plane, regardless of where your
+  users or S3 bucket reside.
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: >
+      Globally unique S3 bucket name. Lowercase letters, numbers, and hyphens
+      only (e.g. my-shopme-website-2026).
+    AllowedPattern: '^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$'
+    ConstraintDescription: >
+      3-63 characters, start and end with a letter or number, lowercase letters
+      numbers and hyphens only.
+
+Resources:
+
+  # ---------------------------------------------------------------------------
+  # S3 bucket — static website hosting ON, all direct public access blocked
+  # ---------------------------------------------------------------------------
+  WebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      # Block every form of direct public access.
+      # Content is only reachable through CloudFront via OAC.
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      # Keep S3 static website hosting enabled for index/error document handling.
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      # Enable per-request metrics so the AWS/S3 AllRequests metric is published.
+      # Without this configuration S3 only emits storage metrics, not request counts.
+      MetricsConfigurations:
+        - Id: EntireBucket
+      Tags:
+        - Key: Project
+          Value: ShopmeWebsite
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ---------------------------------------------------------------------------
+  # Origin Access Control (OAC) — CloudFront signs requests to S3 with SigV4
+  # ---------------------------------------------------------------------------
+  CloudFrontOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${BucketName}-OAC'
+        Description: !Sub 'OAC for ${BucketName}'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # ---------------------------------------------------------------------------
+  # WAF Web ACL — AWS managed SQL injection protection
+  # ---------------------------------------------------------------------------
+  # Scope: CLOUDFRONT is a global resource that AWS only provisions via the
+  # us-east-1 endpoint. This stack must therefore be deployed in us-east-1.
+  # ---------------------------------------------------------------------------
+  WebACL:
+    Type: AWS::WAFv2::WebACL
+    Properties:
+      Name: !Sub '${BucketName}-WebACL'
+      Description: !Sub 'WAF Web ACL for ${BucketName} CloudFront distribution'
+      Scope: CLOUDFRONT          # Required value for CloudFront associations
+      DefaultAction:
+        Allow: {}                # Allow all traffic not matched by a rule
+      VisibilityConfig:
+        SampledRequestsEnabled: true
+        CloudWatchMetricsEnabled: true
+        MetricName: !Sub '${BucketName}-WebACL'
+      Rules:
+        - Name: AWSManagedRulesSQLiRuleSet
+          Priority: 0
+          # Reference the AWS managed rule group — no custom rule logic needed.
+          OverrideAction:
+            None: {}             # Honour the rule group's own BLOCK actions
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesSQLiRuleSet
+              # All rules in this group are active by default.
+              # To exclude a specific rule, add ExcludedRules:
+              #   - Name: RuleNameToExclude
+          VisibilityConfig:
+            SampledRequestsEnabled: true
+            CloudWatchMetricsEnabled: true
+            MetricName: AWSManagedRulesSQLiRuleSet
+      Tags:
+        - Key: Project
+          Value: ShopmeWebsite
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ---------------------------------------------------------------------------
+  # CloudFront distribution — WAF Web ACL attached via WebAclId
+  # ---------------------------------------------------------------------------
+  CloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub 'CDN for ${BucketName}'
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+
+        # Attach the WAF Web ACL. CloudFront evaluates every viewer request
+        # against the ACL before forwarding it to the origin.
+        WebACLId: !GetAtt WebACL.Arn
+
+        Origins:
+          - Id: S3RestOrigin
+            # Use the S3 regional REST endpoint (required for OAC + SigV4 signing).
+            # Do NOT use the website endpoint here — OAC only works with the REST API.
+            DomainName: !Sub '${BucketName}.s3.${AWS::Region}.amazonaws.com'
+            S3OriginConfig:
+              OriginAccessIdentity: ''   # Empty = use OAC, not legacy OAI
+            OriginAccessControlId: !GetAtt CloudFrontOAC.Id
+
+        DefaultCacheBehavior:
+          TargetOriginId: S3RestOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          # AWS managed CachingOptimized policy
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+
+        # S3 REST endpoint returns 403 (not 404) for missing objects when the
+        # bucket is private. Map both to index.html so client-side routing works.
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+
+        # PriceClass_100 = US, Canada, Europe (cheapest tier)
+        PriceClass: PriceClass_100
+
+      Tags:
+        - Key: Project
+          Value: ShopmeWebsite
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ---------------------------------------------------------------------------
+  # Bucket policy — only CloudFront (this distribution) may read objects
+  # ---------------------------------------------------------------------------
+  WebsiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebsiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontOACGetObject
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: 's3:GetObject'
+            Resource: !Sub 'arn:aws:s3:::${BucketName}/*'
+            Condition:
+              StringEquals:
+                # Scope the grant to this specific distribution only
+                'AWS:SourceArn': !Sub
+                  - 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistId}'
+                  - DistId: !GetAtt CloudFrontDistribution.Id
+
+  # ---------------------------------------------------------------------------
+  # CloudWatch dashboard — CloudFront requests + S3 request metrics
+  # ---------------------------------------------------------------------------
+  # CloudFront metrics (AWS/CloudFront) are always published to us-east-1
+  # regardless of the viewer's region. Because this stack is already required
+  # to deploy in us-east-1 (WAF constraint), both metric namespaces are
+  # available in the same region as the dashboard.
+  # ---------------------------------------------------------------------------
+  MonitoringDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub '${BucketName}-dashboard'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "text",
+              "x": 0, "y": 0, "width": 24, "height": 2,
+              "properties": {
+                "markdown": "# Shopme Website Monitoring\nStack: **${AWS::StackName}** | Bucket: **${BucketName}** | Distribution: **${CloudFrontDistribution}**"
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 2, "width": 12, "height": 6,
+              "properties": {
+                "title": "CloudFront – Requests (per 1 min)",
+                "view": "timeSeries",
+                "stacked": false,
+                "stat": "Sum",
+                "period": 60,
+                "region": "us-east-1",
+                "metrics": [
+                  [
+                    "AWS/CloudFront",
+                    "Requests",
+                    "DistributionId", "${CloudFrontDistribution}",
+                    "Region", "Global",
+                    { "label": "Requests", "color": "#1f77b4" }
+                  ]
+                ],
+                "yAxis": { "left": { "min": 0, "label": "Count", "showUnits": false } },
+                "legend": { "position": "bottom" }
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 2, "width": 12, "height": 6,
+              "properties": {
+                "title": "S3 – All Requests (per 1 min)",
+                "view": "timeSeries",
+                "stacked": false,
+                "stat": "Sum",
+                "period": 60,
+                "region": "us-east-1",
+                "metrics": [
+                  [
+                    "AWS/S3",
+                    "AllRequests",
+                    "BucketName", "${BucketName}",
+                    "FilterId", "EntireBucket",
+                    { "label": "AllRequests", "color": "#ff7f0e" }
+                  ]
+                ],
+                "yAxis": { "left": { "min": 0, "label": "Count", "showUnits": false } },
+                "legend": { "position": "bottom" }
+              }
+            }
+          ]
+        }
+
+Outputs:
+
+  BucketName:
+    Description: S3 bucket name
+    Value: !Ref WebsiteBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-BucketName'
+
+  WebACLArn:
+    Description: ARN of the WAF Web ACL attached to the CloudFront distribution
+    Value: !GetAtt WebACL.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-WebACLArn'
+
+  DashboardURL:
+    Description: CloudWatch dashboard URL
+    Value: !Sub 'https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards:name=${BucketName}-dashboard'
+    Export:
+      Name: !Sub '${AWS::StackName}-DashboardURL'
+
+  CloudFrontDistributionId:
+    Description: CloudFront distribution ID (use this for cache invalidations)
+    Value: !GetAtt CloudFrontDistribution.Id
+    Export:
+      Name: !Sub '${AWS::StackName}-DistributionId'
+
+  CloudFrontURL:
+    Description: Website URL — use this, not the S3 endpoint
+    Value: !Sub 'https://${CloudFrontDistribution.DomainName}'
+    Export:
+      Name: !Sub '${AWS::StackName}-CloudFrontURL'
+
+  S3WebsiteURL:
+    Description: >
+      S3 static website endpoint (direct access is blocked by bucket policy;
+      listed here for reference only).
+    Value: !GetAtt WebsiteBucket.WebsiteURL

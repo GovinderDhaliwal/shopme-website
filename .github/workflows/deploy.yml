@@ -1,0 +1,87 @@
+name: Deploy to S3 + Invalidate CloudFront
+
+on:
+  push:
+    branches:
+      - main
+
+# Prevent concurrent deployments from racing each other.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Sync & Invalidate
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read  # needed to checkout the repo
+
+    env:
+      AWS_REGION:    us-east-1
+      STACK_NAME:    shopme-website
+      S3_BUCKET:     ${{ secrets.S3_BUCKET_NAME }}
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Configure AWS credentials ─────────────────────────────────────────
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region:            ${{ env.AWS_REGION }}
+
+      # ── 3. Sync website files to S3 ──────────────────────────────────────────
+      # --delete removes any files from the bucket that no longer exist in the
+      # repo, keeping the bucket in sync with the source.
+      - name: Sync files to S3
+        run: |
+          aws s3 sync . s3://${{ env.S3_BUCKET }} \
+            --region ${{ env.AWS_REGION }} \
+            --delete \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude "*.sh" \
+            --exclude "*.ps1" \
+            --exclude "*.yaml" \
+            --include "*.html" \
+            --include "*.css" \
+            --include "*.js" \
+            --content-type-map \
+              html=text/html \
+              css=text/css \
+              js=application/javascript
+          echo "S3 sync complete."
+
+      # ── 4. Resolve CloudFront distribution ID from stack outputs ─────────────
+      # Matches the same lookup used in deploy.sh / deploy.ps1 so there is no
+      # hard-coded distribution ID to maintain.
+      - name: Get CloudFront distribution ID
+        id: cloudfront
+        run: |
+          DISTRIBUTION_ID=$(aws cloudformation describe-stacks \
+            --stack-name ${{ env.STACK_NAME }} \
+            --region ${{ env.AWS_REGION }} \
+            --query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue" \
+            --output text)
+
+          if [ -z "$DISTRIBUTION_ID" ] || [ "$DISTRIBUTION_ID" = "None" ]; then
+            echo "::error::Could not retrieve CloudFront distribution ID from stack '${{ env.STACK_NAME }}'."
+            exit 1
+          fi
+
+          echo "distribution_id=$DISTRIBUTION_ID" >> "$GITHUB_OUTPUT"
+          echo "Distribution ID: $DISTRIBUTION_ID"
+
+      # ── 5. Invalidate CloudFront cache ───────────────────────────────────────
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ steps.cloudfront.outputs.distribution_id }} \
+            --paths "/*"
+          echo "Cache invalidation submitted. Changes will be live within ~60 seconds."

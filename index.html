@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopme - Shop Online for Electronics, Clothing, Books & More</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>" />
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<header>
+  <!-- Logo -->
+  <a class="header-logo" href="index.html">
+    <span class="logo-text">Shopme<span>.com</span></span>
+  </a>
+
+  <!-- Deliver to -->
+  <div class="header-deliver">
+    <span class="deliver-label">📍 Deliver to</span>
+    <span class="deliver-location">United States</span>
+  </div>
+
+  <!-- Search bar -->
+  <div class="header-search">
+    <select class="search-category" id="search-category">
+      <option>All</option>
+      <option>Electronics</option>
+      <option>Clothing</option>
+      <option>Home &amp; Kitchen</option>
+      <option>Books</option>
+      <option>Toys &amp; Games</option>
+    </select>
+    <input type="text" id="search-input" placeholder="Search Shopme" autocomplete="off" />
+    <button class="search-btn" id="search-btn" aria-label="Search">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Nav links -->
+  <nav class="header-nav">
+    <div class="header-nav-item">
+      <span class="nav-line1">Hello, sign in</span>
+      <span class="nav-line2">Account &amp; Lists ▾</span>
+    </div>
+    <div class="header-nav-item">
+      <span class="nav-line1">Returns</span>
+      <span class="nav-line2">&amp; Orders</span>
+    </div>
+    <a class="header-cart" href="cart.html" aria-label="Cart">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.17 14.59l.03-.12.9-1.63H15.55c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1v2h2l3.6 7.59L5.25 14c-.16.28-.25.61-.25.96C5 16.1 5.9 17 7 17h13v-2H7.42c-.13 0-.25-.11-.25-.41z"/>
+      </svg>
+      <span class="cart-count">0</span>
+      <span class="cart-label">Cart</span>
+    </a>
+  </nav>
+</header>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav class="navbar">
+  <div class="navbar-item all">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+    All
+  </div>
+  <div class="navbar-item" onclick="filterCategory('Electronics')">Electronics</div>
+  <div class="navbar-item" onclick="filterCategory('Clothing')">Clothing &amp; Shoes</div>
+  <div class="navbar-item" onclick="filterCategory('Home & Kitchen')">Home &amp; Kitchen</div>
+  <div class="navbar-item" onclick="filterCategory('Books')">Books</div>
+  <div class="navbar-item" onclick="filterCategory('Toys & Games')">Toys &amp; Games</div>
+  <div class="navbar-item">Today's Deals</div>
+  <div class="navbar-item">Prime</div>
+  <div class="navbar-item">New Releases</div>
+  <div class="navbar-item">Customer Service</div>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero-banner" id="hero">
+  <div class="hero-content">
+    <h1>Welcome to <span>Shopme</span></h1>
+    <p>Millions of products. Unbeatable prices. Delivered fast.</p>
+    <div class="hero-search-box">
+      <input type="text" id="hero-search-input" placeholder="What are you looking for today?" autocomplete="off" />
+      <button id="hero-search-btn">Search</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MAIN ==================== -->
+<main class="main-content">
+
+  <!-- Deal banners (hidden when searching) -->
+  <div class="deal-banners" id="deal-banners">
+    <div class="deal-banner" onclick="filterCategory('Electronics')">
+      <h3>Electronics</h3>
+      <img src="https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400&q=80" alt="Electronics" />
+      <span class="see-more">Shop now ›</span>
+    </div>
+    <div class="deal-banner" onclick="filterCategory('Clothing')">
+      <h3>Fashion</h3>
+      <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=400&q=80" alt="Fashion" />
+      <span class="see-more">Shop now ›</span>
+    </div>
+    <div class="deal-banner" onclick="filterCategory('Home & Kitchen')">
+      <h3>Home &amp; Kitchen</h3>
+      <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=80" alt="Home" />
+      <span class="see-more">Shop now ›</span>
+    </div>
+    <div class="deal-banner" onclick="filterCategory('Books')">
+      <h3>Books</h3>
+      <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&q=80" alt="Books" />
+      <span class="see-more">Shop now ›</span>
+    </div>
+    <div class="deal-banner" onclick="filterCategory('Toys & Games')">
+      <h3>Toys &amp; Games</h3>
+      <img src="https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400&q=80" alt="Toys" />
+      <span class="see-more">Shop now ›</span>
+    </div>
+  </div>
+
+  <!-- Search results header (shown only when query active) -->
+  <div class="search-results-header" id="search-header" style="display:none"></div>
+
+  <!-- Section title -->
+  <h2 class="section-title" id="section-title">Featured Products</h2>
+
+  <!-- Filters -->
+  <div class="filters-row" id="filters-row">
+    <button class="filter-btn active" data-cat="All" onclick="filterCategory('All', this)">All</button>
+    <button class="filter-btn" data-cat="Electronics" onclick="filterCategory('Electronics', this)">Electronics</button>
+    <button class="filter-btn" data-cat="Clothing" onclick="filterCategory('Clothing', this)">Clothing</button>
+    <button class="filter-btn" data-cat="Home & Kitchen" onclick="filterCategory('Home &amp; Kitchen', this)">Home &amp; Kitchen</button>
+    <button class="filter-btn" data-cat="Books" onclick="filterCategory('Books', this)">Books</button>
+    <button class="filter-btn" data-cat="Toys & Games" onclick="filterCategory('Toys &amp; Games', this)">Toys &amp; Games</button>
+    <span class="results-info" id="results-info"></span>
+  </div>
+
+  <!-- Product grid -->
+  <div class="product-grid" id="product-grid"></div>
+
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</div>
+  <div class="footer-mid">
+    <div class="footer-col">
+      <h4>Get to Know Us</h4>
+      <ul>
+        <li>About Shopme</li>
+        <li>Careers</li>
+        <li>Press Releases</li>
+        <li>Shopme Science</li>
+        <li>Blog</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Make Money with Us</h4>
+      <ul>
+        <li>Sell products on Shopme</li>
+        <li>Sell on Shopme Business</li>
+        <li>Become an Affiliate</li>
+        <li>Advertise Your Products</li>
+        <li>Publish with Us</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Shopme Payment Products</h4>
+      <ul>
+        <li>Shopme Business Card</li>
+        <li>Shop with Points</li>
+        <li>Reload Your Balance</li>
+        <li>Shopme Currency Converter</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Let Us Help You</h4>
+      <ul>
+        <li>Shopme and COVID-19</li>
+        <li>Your Account</li>
+        <li>Your Orders</li>
+        <li>Shipping Rates &amp; Policies</li>
+        <li>Returns &amp; Replacements</li>
+        <li>Help</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <a href="index.html"><span class="logo-text">Shopme<span>.com</span></span></a>
+    <div class="footer-links">
+      <a href="#">Conditions of Use</a>
+      <a href="#">Privacy Notice</a>
+      <a href="#">Interest-Based Ads</a>
+      <a href="#">Cookie Preferences</a>
+    </div>
+    <p>© 2026, Shopme.com, Inc. or its affiliates</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+<script>
+  // ---- Render product cards ----
+  function renderProducts(products) {
+    const grid = document.getElementById("product-grid");
+    const info = document.getElementById("results-info");
+    info.textContent = `${products.length} result${products.length !== 1 ? "s" : ""}`;
+
+    if (products.length === 0) {
+      grid.innerHTML = `
+        <div class="no-results">
+          <h2>No results found</h2>
+          <p>Try checking your spelling or using more general terms.</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = products.map(p => {
+      const discount = discountPct(p.originalPrice, p.price);
+      const badgeHTML = p.badge ? `<span class="product-badge">${p.badge}</span>` : "";
+      return `
+        <div class="product-card" onclick="goToProduct(${p.id})">
+          <img src="${p.image}" alt="${p.title}" loading="lazy" />
+          ${badgeHTML}
+          <div class="product-title">${p.title}</div>
+          <div class="product-rating">
+            <span class="stars">${starsHTML(p.rating)}</span>
+            <span class="rating-count">${p.reviews.toLocaleString()}</span>
+          </div>
+          <div class="product-price-row">
+            <span class="price-label">Limited time deal</span><br/>
+            <span class="price-current"><span class="price-symbol">$</span>${formatPrice(p.price)}</span>
+            <span class="price-original">$${formatPrice(p.originalPrice)}</span>
+            <span class="price-discount">-${discount}%</span>
+          </div>
+          <div class="product-delivery">${p.delivery}</div>
+          <button class="btn-add-cart" onclick="event.stopPropagation(); handleAddToCart(${p.id})">Add to Cart</button>
+          <button class="btn-buy-now" onclick="event.stopPropagation(); handleBuyNow(${p.id})">Buy Now</button>
+        </div>`;
+    }).join("");
+  }
+
+  // ---- Filter by category ----
+  function filterCategory(cat, btnEl) {
+    // Update active filter button
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) {
+      btnEl.classList.add("active");
+    } else {
+      const match = document.querySelector(`.filter-btn[data-cat="${cat}"]`);
+      if (match) match.classList.add("active");
+    }
+
+    // Clear search state
+    const url = new URL(window.location.href);
+    url.searchParams.delete("search");
+    window.history.replaceState({}, "", url);
+    document.getElementById("search-header").style.display = "none";
+    document.getElementById("deal-banners").style.display = "";
+    document.getElementById("hero").style.display = "";
+
+    const filtered = cat === "All" ? PRODUCTS : PRODUCTS.filter(p => p.category === cat);
+    document.getElementById("section-title").textContent =
+      cat === "All" ? "Featured Products" : cat;
+    renderProducts(filtered);
+  }
+
+  // ---- Search ----
+  function doSearch(query) {
+    if (!query.trim()) return;
+    const q = query.trim().toLowerCase();
+    const results = PRODUCTS.filter(p =>
+      p.title.toLowerCase().includes(q) ||
+      p.brand.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q)
+    );
+
+    // Hide hero & deals, show search info
+    document.getElementById("hero").style.display = "none";
+    document.getElementById("deal-banners").style.display = "none";
+    const header = document.getElementById("search-header");
+    header.style.display = "flex";
+    header.innerHTML = `${results.length.toLocaleString()} results for <strong>"${query.trim()}"</strong>`;
+
+    document.getElementById("section-title").textContent = "Search Results";
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    renderProducts(results);
+
+    // Update URL without reload
+    const url = new URL(window.location.href);
+    url.searchParams.set("search", query.trim());
+    window.history.replaceState({}, "", url);
+  }
+
+  // ---- Add to cart handler ----
+  function handleAddToCart(id) {
+    addToCart(id);
+    const p = PRODUCTS.find(x => x.id === id);
+    showToast(`"${p.title.substring(0, 40)}…" added to cart`);
+  }
+
+  function handleBuyNow(id) {
+    addToCart(id);
+    goToCart();
+  }
+
+  // ---- Wire up search inputs ----
+  document.getElementById("search-btn").addEventListener("click", () => {
+    doSearch(document.getElementById("search-input").value);
+  });
+  document.getElementById("search-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") doSearch(e.target.value);
+  });
+  document.getElementById("hero-search-btn").addEventListener("click", () => {
+    doSearch(document.getElementById("hero-search-input").value);
+  });
+  document.getElementById("hero-search-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") doSearch(e.target.value);
+  });
+
+  // ---- On page load: check for ?search= param ----
+  (function init() {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("search");
+    if (q) {
+      document.getElementById("search-input").value = q;
+      doSearch(q);
+    } else {
+      renderProducts(PRODUCTS);
+    }
+  })();
+</script>
+</body>
+</html>
