@@ -36,26 +36,49 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region:            ${{ env.AWS_REGION }}
 
-      # ── 3. Sync website files to S3 ──────────────────────────────────────────
-      # --delete removes any files from the bucket that no longer exist in the
-      # repo, keeping the bucket in sync with the source.
-      - name: Sync files to S3
+      # ── 3. Upload website files to S3 with correct Content-Type headers ────────
+      # aws s3 sync doesn't support per-extension content types, so each file
+      # type is uploaded separately using cp with an explicit --content-type.
+      # A final sync with --delete then removes any stale files from the bucket.
+      - name: Upload HTML files
+        run: |
+          for f in *.html; do
+            [ -f "$f" ] || continue
+            aws s3 cp "$f" "s3://${{ env.S3_BUCKET }}/$f" \
+              --region ${{ env.AWS_REGION }} \
+              --content-type "text/html"
+            echo "Uploaded $f"
+          done
+
+      - name: Upload CSS files
+        run: |
+          for f in *.css; do
+            [ -f "$f" ] || continue
+            aws s3 cp "$f" "s3://${{ env.S3_BUCKET }}/$f" \
+              --region ${{ env.AWS_REGION }} \
+              --content-type "text/css"
+            echo "Uploaded $f"
+          done
+
+      - name: Upload JS files
+        run: |
+          for f in *.js; do
+            [ -f "$f" ] || continue
+            aws s3 cp "$f" "s3://${{ env.S3_BUCKET }}/$f" \
+              --region ${{ env.AWS_REGION }} \
+              --content-type "application/javascript"
+            echo "Uploaded $f"
+          done
+
+      - name: Remove stale files from S3
         run: |
           aws s3 sync . s3://${{ env.S3_BUCKET }} \
             --region ${{ env.AWS_REGION }} \
             --delete \
-            --exclude ".git/*" \
-            --exclude ".github/*" \
-            --exclude "*.sh" \
-            --exclude "*.ps1" \
-            --exclude "*.yaml" \
+            --exclude "*" \
             --include "*.html" \
             --include "*.css" \
-            --include "*.js" \
-            --content-type-map \
-              html=text/html \
-              css=text/css \
-              js=application/javascript
+            --include "*.js"
           echo "S3 sync complete."
 
       # ── 4. Resolve CloudFront distribution ID from stack outputs ─────────────
