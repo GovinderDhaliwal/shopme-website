@@ -1,0 +1,103 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Disaster-recovery destination buckets for the Shopme static website.
+  Deploy this stack in the SECONDARY region (e.g. us-west-2). It creates the
+  replication target buckets for both the website bucket and the images bucket,
+  with versioning enabled (required for S3 Cross-Region Replication).
+
+  Deploy order: this DR stack MUST be created BEFORE the main stack, because
+  the main stack's replication role references these destination bucket ARNs.
+
+Parameters:
+  DestinationBucketName:
+    Type: String
+    Description: >
+      Globally unique name for the website replication destination bucket
+      (e.g. my-shopme-website-dr-2026).
+    AllowedPattern: '^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$'
+    ConstraintDescription: >
+      3-63 characters, start and end with a letter or number, lowercase letters
+      numbers and hyphens only.
+
+  DestinationImagesBucketName:
+    Type: String
+    Description: >
+      Globally unique name for the images replication destination bucket
+      (e.g. my-shopme-images-dr-2026).
+    AllowedPattern: '^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$'
+    ConstraintDescription: >
+      3-63 characters, start and end with a letter or number, lowercase letters
+      numbers and hyphens only.
+
+Resources:
+
+  # ---------------------------------------------------------------------------
+  # Destination bucket — website files replica
+  # Versioning is mandatory: S3 CRR only replicates into versioned buckets.
+  # ---------------------------------------------------------------------------
+  DestinationWebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref DestinationBucketName
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Project
+          Value: ShopmeWebsite
+        - Key: Role
+          Value: ReplicationDestination
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ---------------------------------------------------------------------------
+  # Destination bucket — product images replica
+  # ---------------------------------------------------------------------------
+  DestinationImagesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref DestinationImagesBucketName
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Project
+          Value: ShopmeWebsite
+        - Key: Role
+          Value: ReplicationDestination
+        - Key: ManagedBy
+          Value: CloudFormation
+
+Outputs:
+
+  DestinationWebsiteBucketArn:
+    Description: ARN of the website replication destination bucket
+    Value: !GetAtt DestinationWebsiteBucket.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-DestinationWebsiteBucketArn'
+
+  DestinationImagesBucketArn:
+    Description: ARN of the images replication destination bucket
+    Value: !GetAtt DestinationImagesBucket.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-DestinationImagesBucketArn'
+
+  DestinationWebsiteBucketName:
+    Description: Name of the website replication destination bucket
+    Value: !Ref DestinationWebsiteBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-DestinationWebsiteBucketName'
+
+  DestinationImagesBucketName:
+    Description: Name of the images replication destination bucket
+    Value: !Ref DestinationImagesBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-DestinationImagesBucketName'

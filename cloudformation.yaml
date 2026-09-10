@@ -15,8 +15,40 @@ Parameters:
   BucketName:
     Type: String
     Description: >
-      Globally unique S3 bucket name. Lowercase letters, numbers, and hyphens
-      only (e.g. my-shopme-website-2026).
+      Globally unique S3 bucket name for the static website. Lowercase letters,
+      numbers, and hyphens only (e.g. my-shopme-website-2026).
+    AllowedPattern: '^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$'
+    ConstraintDescription: >
+      3-63 characters, start and end with a letter or number, lowercase letters
+      numbers and hyphens only.
+
+  ImagesBucketName:
+    Type: String
+    Description: >
+      Globally unique S3 bucket name for product images. Lowercase letters,
+      numbers, and hyphens only (e.g. my-shopme-images-2026).
+    AllowedPattern: '^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$'
+    ConstraintDescription: >
+      3-63 characters, start and end with a letter or number, lowercase letters
+      numbers and hyphens only.
+
+  DestinationBucketName:
+    Type: String
+    Description: >
+      Name of the website replication DESTINATION bucket in the secondary
+      region. Must match the bucket created by the DR stack
+      (cloudformation-dr.yaml) so replication can target it.
+    AllowedPattern: '^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$'
+    ConstraintDescription: >
+      3-63 characters, start and end with a letter or number, lowercase letters
+      numbers and hyphens only.
+
+  DestinationImagesBucketName:
+    Type: String
+    Description: >
+      Name of the images replication DESTINATION bucket in the secondary
+      region. Must match the bucket created by the DR stack
+      (cloudformation-dr.yaml) so replication can target it.
     AllowedPattern: '^[a-z0-9][a-z0-9\-]{1,61}[a-z0-9]$'
     ConstraintDescription: >
       3-63 characters, start and end with a letter or number, lowercase letters
@@ -38,10 +70,33 @@ Resources:
         BlockPublicPolicy: true
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
+      # Versioning is REQUIRED for S3 Cross-Region Replication.
+      VersioningConfiguration:
+        Status: Enabled
+      # Replicate every object (and its storage class) to the DR bucket in
+      # the secondary region. Depends on the replication IAM role below.
+      ReplicationConfiguration:
+        Role: !GetAtt ReplicationRole.Arn
+        Rules:
+          - Id: ReplicateWebsiteToDR
+            Status: Enabled
+            Priority: 0
+            # Empty filter = replicate all objects in the bucket.
+            Filter: {}
+            DeleteMarkerReplication:
+              Status: Enabled
+            Destination:
+              Bucket: !Sub 'arn:aws:s3:::${DestinationBucketName}'
+              # StorageClass intentionally omitted: when not specified, S3
+              # preserves the source object's storage class in the destination.
       # Keep S3 static website hosting enabled for index/error document handling.
       WebsiteConfiguration:
         IndexDocument: index.html
         ErrorDocument: index.html
+      # Enable Transfer Acceleration so uploads use CloudFront edge locations
+      # for faster delivery to S3, regardless of the uploader's region.
+      AccelerateConfiguration:
+        AccelerationStatus: Enabled
       # Enable per-request metrics so the AWS/S3 AllRequests metric is published.
       # Without this configuration S3 only emits storage metrics, not request counts.
       MetricsConfigurations:
@@ -53,7 +108,113 @@ Resources:
           Value: CloudFormation
 
   # ---------------------------------------------------------------------------
-  # Origin Access Control (OAC) — CloudFront signs requests to S3 with SigV4
+  # Images S3 bucket — dedicated bucket for product images, no public access
+  # ---------------------------------------------------------------------------
+  ImagesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref ImagesBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      # Versioning is REQUIRED for S3 Cross-Region Replication.
+      VersioningConfiguration:
+        Status: Enabled
+      # Replicate every image (and its storage class) to the images DR bucket.
+      ReplicationConfiguration:
+        Role: !GetAtt ReplicationRole.Arn
+        Rules:
+          - Id: ReplicateImagesToDR
+            Status: Enabled
+            Priority: 0
+            # Empty filter = replicate all objects in the bucket.
+            Filter: {}
+            DeleteMarkerReplication:
+              Status: Enabled
+            Destination:
+              Bucket: !Sub 'arn:aws:s3:::${DestinationImagesBucketName}'
+              # StorageClass intentionally omitted: S3 preserves the source
+              # object's storage class in the destination when not specified.
+      # Enable Transfer Acceleration for faster image uploads from any region.
+      AccelerateConfiguration:
+        AccelerationStatus: Enabled
+      # Lifecycle rules to reduce storage costs for infrequently accessed images.
+      LifecycleConfiguration:
+        Rules:
+          - Id: ImagesLifecycleRule
+            Status: Enabled
+            Transitions:
+              # Move to Standard-IA after 60 days — cheaper for objects accessed
+              # less than once a month. Minimum storage duration applies (30 days).
+              - TransitionInDays: 60
+                StorageClass: STANDARD_IA
+              # Move to Glacier Instant Retrieval after 180 days — best for
+              # archive objects that are rarely accessed but need fast retrieval.
+              - TransitionInDays: 180
+                StorageClass: GLACIER
+      Tags:
+        - Key: Project
+          Value: ShopmeWebsite
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ---------------------------------------------------------------------------
+  # IAM role — grants S3 permission to replicate objects to the DR buckets
+  # ---------------------------------------------------------------------------
+  # S3 assumes this role to read objects from the source buckets and write
+  # them into the destination buckets in the secondary region.
+  # ---------------------------------------------------------------------------
+  ReplicationRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${BucketName}-replication-role'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: s3.amazonaws.com
+            Action: 'sts:AssumeRole'
+      Policies:
+        - PolicyName: !Sub '${BucketName}-replication-policy'
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Read source objects and their replication metadata.
+              - Effect: Allow
+                Action:
+                  - 's3:GetReplicationConfiguration'
+                  - 's3:ListBucket'
+                Resource:
+                  - !Sub 'arn:aws:s3:::${BucketName}'
+                  - !Sub 'arn:aws:s3:::${ImagesBucketName}'
+              - Effect: Allow
+                Action:
+                  - 's3:GetObjectVersionForReplication'
+                  - 's3:GetObjectVersionAcl'
+                  - 's3:GetObjectVersionTagging'
+                Resource:
+                  - !Sub 'arn:aws:s3:::${BucketName}/*'
+                  - !Sub 'arn:aws:s3:::${ImagesBucketName}/*'
+              # Write replicated objects into the destination buckets.
+              - Effect: Allow
+                Action:
+                  - 's3:ReplicateObject'
+                  - 's3:ReplicateDelete'
+                  - 's3:ReplicateTags'
+                Resource:
+                  - !Sub 'arn:aws:s3:::${DestinationBucketName}/*'
+                  - !Sub 'arn:aws:s3:::${DestinationImagesBucketName}/*'
+      Tags:
+        - Key: Project
+          Value: ShopmeWebsite
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  # ---------------------------------------------------------------------------
+  # Origin Access Control (OAC) — website bucket
   # ---------------------------------------------------------------------------
   CloudFrontOAC:
     Type: AWS::CloudFront::OriginAccessControl
@@ -61,6 +222,19 @@ Resources:
       OriginAccessControlConfig:
         Name: !Sub '${BucketName}-OAC'
         Description: !Sub 'OAC for ${BucketName}'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # ---------------------------------------------------------------------------
+  # Origin Access Control (OAC) — images bucket
+  # ---------------------------------------------------------------------------
+  ImagesOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${ImagesBucketName}-OAC'
+        Description: !Sub 'OAC for ${ImagesBucketName}'
         OriginAccessControlOriginType: s3
         SigningBehavior: always
         SigningProtocol: sigv4
@@ -131,6 +305,13 @@ Resources:
               OriginAccessIdentity: ''   # Empty = use OAC, not legacy OAI
             OriginAccessControlId: !GetAtt CloudFrontOAC.Id
 
+          - Id: S3ImagesOrigin
+            # Dedicated origin for product images stored in the images bucket.
+            DomainName: !Sub '${ImagesBucketName}.s3.${AWS::Region}.amazonaws.com'
+            S3OriginConfig:
+              OriginAccessIdentity: ''   # Empty = use OAC, not legacy OAI
+            OriginAccessControlId: !GetAtt ImagesOAC.Id
+
         DefaultCacheBehavior:
           TargetOriginId: S3RestOrigin
           ViewerProtocolPolicy: redirect-to-https
@@ -139,6 +320,17 @@ Resources:
           AllowedMethods: [GET, HEAD]
           CachedMethods: [GET, HEAD]
           Compress: true
+
+        # Route /images/* requests to the dedicated images bucket origin.
+        CacheBehaviors:
+          - PathPattern: '/images/*'
+            TargetOriginId: S3ImagesOrigin
+            ViewerProtocolPolicy: redirect-to-https
+            # AWS managed CachingOptimized policy — long TTL suits static images
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
 
         # S3 REST endpoint returns 403 (not 404) for missing objects when the
         # bucket is private. Map both to index.html so client-side routing works.
@@ -180,6 +372,28 @@ Resources:
             Condition:
               StringEquals:
                 # Scope the grant to this specific distribution only
+                'AWS:SourceArn': !Sub
+                  - 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistId}'
+                  - DistId: !GetAtt CloudFrontDistribution.Id
+
+  # ---------------------------------------------------------------------------
+  # Images bucket policy — only CloudFront (this distribution) may read images
+  # ---------------------------------------------------------------------------
+  ImagesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ImagesBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontOACGetImages
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: 's3:GetObject'
+            Resource: !Sub 'arn:aws:s3:::${ImagesBucketName}/*'
+            Condition:
+              StringEquals:
                 'AWS:SourceArn': !Sub
                   - 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistId}'
                   - DistId: !GetAtt CloudFrontDistribution.Id
@@ -258,10 +472,34 @@ Resources:
 Outputs:
 
   BucketName:
-    Description: S3 bucket name
+    Description: S3 bucket name (static website files)
     Value: !Ref WebsiteBucket
     Export:
       Name: !Sub '${AWS::StackName}-BucketName'
+
+  ImagesBucketName:
+    Description: S3 bucket name (product images)
+    Value: !Ref ImagesBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-ImagesBucketName'
+
+  ReplicationRoleArn:
+    Description: ARN of the IAM role S3 uses to replicate objects to the DR region
+    Value: !GetAtt ReplicationRole.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-ReplicationRoleArn'
+
+  DestinationBucketName:
+    Description: Website replication destination bucket (secondary region)
+    Value: !Ref DestinationBucketName
+    Export:
+      Name: !Sub '${AWS::StackName}-DestinationBucketName'
+
+  DestinationImagesBucketName:
+    Description: Images replication destination bucket (secondary region)
+    Value: !Ref DestinationImagesBucketName
+    Export:
+      Name: !Sub '${AWS::StackName}-DestinationImagesBucketName'
 
   WebACLArn:
     Description: ARN of the WAF Web ACL attached to the CloudFront distribution

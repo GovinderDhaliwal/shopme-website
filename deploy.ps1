@@ -20,20 +20,39 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$BucketName,
 
+    [Parameter(Mandatory = $true)]
+    [string]$ImagesBucketName,
+
+    # Cross-Region Replication destination bucket names (secondary region).
+    [Parameter(Mandatory = $true)]
+    [string]$DestinationBucketName,
+
+    [Parameter(Mandatory = $true)]
+    [string]$DestinationImagesBucketName,
+
     [Parameter(Mandatory = $false)]
     [string]$StackName = "shopme-website",
+
+    [Parameter(Mandatory = $false)]
+    [string]$DrStackName = "shopme-website-dr",
 
     # Must remain us-east-1 — WAF Web ACLs with Scope: CLOUDFRONT are a global
     # resource that AWS only accepts through the us-east-1 regional endpoint.
     [Parameter(Mandatory = $false)]
-    [string]$Region = "us-east-1"
+    [string]$Region = "us-east-1",
+
+    # Secondary region for the disaster-recovery destination buckets.
+    # Must differ from $Region (Cross-Region Replication requires two regions).
+    [Parameter(Mandatory = $false)]
+    [string]$SecondaryRegion = "us-west-2"
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$ScriptDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
-$TemplateFile = Join-Path $ScriptDir "cloudformation.yaml"
+$ScriptDir      = Split-Path -Parent $MyInvocation.MyCommand.Path
+$TemplateFile   = Join-Path $ScriptDir "cloudformation.yaml"
+$DrTemplateFile = Join-Path $ScriptDir "cloudformation-dr.yaml"
 
 $WebsiteFiles = @(
     "index.html",
@@ -75,19 +94,43 @@ if ($Region -ne "us-east-1") {
 }
 Write-Ok "Region: $Region (required for WAF Scope: CLOUDFRONT)"
 
-# --- 3. Deploy / update the CloudFormation stack ---
+# Cross-Region Replication needs two DISTINCT regions.
+if ($SecondaryRegion -eq $Region) {
+    Write-Fail ("SecondaryRegion '$SecondaryRegion' must differ from the primary " +
+                "region '$Region'. Cross-Region Replication requires two regions.")
+}
+Write-Ok "Secondary (DR) region: $SecondaryRegion"
+
+# --- 3. Deploy the DR (destination) stack FIRST in the secondary region ---
+# The main stack's replication role references these destination buckets, so
+# they must exist before the main stack is created.
+Write-Step "Deploying DR stack '$DrStackName' in $SecondaryRegion..."
+aws cloudformation deploy `
+    --template-file $DrTemplateFile `
+    --stack-name $DrStackName `
+    --parameter-overrides DestinationBucketName=$DestinationBucketName DestinationImagesBucketName=$DestinationImagesBucketName `
+    --region $SecondaryRegion `
+    --no-fail-on-empty-changeset
+
+if ($LASTEXITCODE -ne 0) { Write-Fail "DR stack deployment failed." }
+Write-Ok "DR stack deployed successfully."
+
+# --- 4. Deploy / update the main CloudFormation stack ---
+# CAPABILITY_NAMED_IAM is required because the stack creates a named IAM role
+# (the S3 replication role).
 Write-Step "Deploying CloudFormation stack '$StackName'..."
 aws cloudformation deploy `
     --template-file $TemplateFile `
     --stack-name $StackName `
-    --parameter-overrides BucketName=$BucketName `
+    --parameter-overrides BucketName=$BucketName ImagesBucketName=$ImagesBucketName DestinationBucketName=$DestinationBucketName DestinationImagesBucketName=$DestinationImagesBucketName `
+    --capabilities CAPABILITY_NAMED_IAM `
     --region $Region `
     --no-fail-on-empty-changeset
 
 if ($LASTEXITCODE -ne 0) { Write-Fail "CloudFormation deployment failed." }
 Write-Ok "Stack deployed successfully."
 
-# --- 4. Upload website files ---
+# --- 5. Upload website files ---
 Write-Step "Uploading website files to s3://$BucketName ..."
 
 foreach ($File in $WebsiteFiles) {
@@ -111,7 +154,7 @@ foreach ($File in $WebsiteFiles) {
     }
 }
 
-# --- 5. Invalidate CloudFront cache ---
+# --- 6. Invalidate CloudFront cache ---
 Write-Step "Fetching CloudFront distribution ID from stack outputs..."
 $DistributionId = aws cloudformation describe-stacks `
     --stack-name $StackName `
@@ -135,7 +178,7 @@ if ($DistributionId -and $DistributionId -ne "None") {
     Write-Host "    [SKIP] Distribution ID not found - skipping cache invalidation." -ForegroundColor Yellow
 }
 
-# --- 6. Print deployment summary ---
+# --- 7. Print deployment summary ---
 $CloudFrontURL = aws cloudformation describe-stacks `
     --stack-name $StackName `
     --region $Region `
