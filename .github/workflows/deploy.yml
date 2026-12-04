@@ -19,9 +19,10 @@ jobs:
       contents: read  # needed to checkout the repo
 
     env:
-      AWS_REGION:    us-east-1
-      STACK_NAME:    shopme-website
-      S3_BUCKET:     ${{ secrets.S3_BUCKET_NAME }}
+      AWS_REGION:      us-east-1
+      STACK_NAME:      shopme-website
+      S3_BUCKET:       ${{ secrets.S3_BUCKET_NAME }}
+      IMAGES_BUCKET:   ${{ secrets.IMAGES_BUCKET_NAME }}
 
     steps:
       # ── 1. Checkout ──────────────────────────────────────────────────────────
@@ -81,7 +82,23 @@ jobs:
             --include "*.js"
           echo "S3 sync complete."
 
-      # ── 4. Resolve CloudFront distribution ID from stack outputs ─────────────
+      # ── 4. Sync product images to the dedicated images bucket ────────────────
+      # Images are stored under an images/ subfolder in the repo and served
+      # via CloudFront at /images/* from the separate images S3 bucket.
+      # --delete keeps the bucket in sync when images are renamed or removed.
+      - name: Sync images to S3 images bucket
+        run: |
+          if [ -d "images" ]; then
+            aws s3 sync images/ s3://${{ env.IMAGES_BUCKET }} \
+              --region ${{ env.AWS_REGION }} \
+              --delete \
+              --exclude ".*"
+            echo "Images sync complete."
+          else
+            echo "No images/ directory found — skipping images sync."
+          fi
+
+      # ── 5. Resolve CloudFront distribution ID from stack outputs ─────────────
       # Matches the same lookup used in deploy.sh / deploy.ps1 so there is no
       # hard-coded distribution ID to maintain.
       - name: Get CloudFront distribution ID
@@ -101,7 +118,7 @@ jobs:
           echo "distribution_id=$DISTRIBUTION_ID" >> "$GITHUB_OUTPUT"
           echo "Distribution ID: $DISTRIBUTION_ID"
 
-      # ── 5. Invalidate CloudFront cache ───────────────────────────────────────
+      # ── 6. Invalidate CloudFront cache ───────────────────────────────────────
       - name: Invalidate CloudFront cache
         run: |
           aws cloudfront create-invalidation \

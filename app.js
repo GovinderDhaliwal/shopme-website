@@ -16,11 +16,11 @@ const PRODUCTS = [
     badge: "Best Seller",
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=400&q=80",
+    image: "/images/airpods-pro-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=400&q=80",
-      "https://images.unsplash.com/photo-1588423771073-b8903fead85b?w=400&q=80",
-      "https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=400&q=80"
+      "/images/airpods-pro-1.jpg",
+      "/images/airpods-pro-2.jpg",
+      "/images/airpods-pro-3.jpg"
     ],
     features: [
       "Active Noise Cancellation reduces unwanted background noise",
@@ -43,10 +43,10 @@ const PRODUCTS = [
     badge: "Deal",
     delivery: "FREE delivery in 2 days",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829e1?w=400&q=80",
+    image: "/images/samsung-tv-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1593359677879-a4bb92f829e1?w=400&q=80",
-      "https://images.unsplash.com/photo-1461151304267-38535e780c79?w=400&q=80"
+      "/images/samsung-tv-1.jpg",
+      "/images/samsung-tv-2.jpg"
     ],
     features: [
       "Quantum Processor 4K: Intelligently upgrades any content to 4K",
@@ -69,10 +69,10 @@ const PRODUCTS = [
     badge: "Best Seller",
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80",
+    image: "/images/nike-airmax-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80",
-      "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400&q=80"
+      "/images/nike-airmax-1.jpg",
+      "/images/nike-airmax-2.jpg"
     ],
     features: [
       "Large Max Air unit delivers all-day comfort",
@@ -95,9 +95,9 @@ const PRODUCTS = [
     badge: "Amazon's Choice",
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1585515320310-259814833e62?w=400&q=80",
+    image: "/images/instant-pot-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1585515320310-259814833e62?w=400&q=80"
+      "/images/instant-pot-1.jpg"
     ],
     features: [
       "7-IN-1 APPLIANCE: Pressure cooker, slow cooker, rice cooker, steamer, sauté pan, yogurt maker, and food warmer",
@@ -120,10 +120,10 @@ const PRODUCTS = [
     badge: "Best Seller",
     delivery: "FREE delivery Tomorrow with Prime",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80",
+    image: "/images/alchemist-book-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80",
-      "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&q=80"
+      "/images/alchemist-book-1.jpg",
+      "/images/alchemist-book-2.jpg"
     ],
     features: [
       "Paperback – 208 pages",
@@ -146,9 +146,9 @@ const PRODUCTS = [
     badge: "Deal",
     delivery: "FREE delivery in 2 days",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",
+    image: "/images/dyson-v15-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80"
+      "/images/dyson-v15-1.jpg"
     ],
     features: [
       "Laser detects microscopic dust on hard floors",
@@ -171,9 +171,9 @@ const PRODUCTS = [
     badge: null,
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&q=80",
+    image: "/images/levis-511-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&q=80"
+      "/images/levis-511-1.jpg"
     ],
     features: [
       "Slim fit from hip to ankle",
@@ -196,10 +196,10 @@ const PRODUCTS = [
     badge: "Deal",
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
+    image: "/images/sony-xm5-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
-      "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400&q=80"
+      "/images/sony-xm5-1.jpg",
+      "/images/sony-xm5-2.jpg"
     ],
     features: [
       "Industry-leading noise cancellation with 8 mics",
@@ -222,9 +222,9 @@ const PRODUCTS = [
     badge: "Best Seller",
     delivery: "FREE delivery in 2 days",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1591261730799-ee4e6c2d16d7?w=400&q=80",
+    image: "/images/kitchenaid-mixer-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1591261730799-ee4e6c2d16d7?w=400&q=80"
+      "/images/kitchenaid-mixer-1.jpg"
     ],
     features: [
       "5-quart stainless steel bowl for up to 9 dozen cookies",
@@ -247,9 +247,9 @@ const PRODUCTS = [
     badge: "Amazon's Choice",
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1520531158340-44015069e78e?w=400&q=80",
+    image: "/images/kindle-paperwhite-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1520531158340-44015069e78e?w=400&q=80"
+      "/images/kindle-paperwhite-1.jpg"
     ],
     features: [
       "The thinnest, lightest Paperwhite ever",
@@ -272,9 +272,9 @@ const PRODUCTS = [
     badge: null,
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=400&q=80",
+    image: "/images/lego-eiffel-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=400&q=80"
+      "/images/lego-eiffel-1.jpg"
     ],
     features: [
       "10,001 pieces, standing over 59in (149cm) tall",
@@ -297,9 +297,9 @@ const PRODUCTS = [
     badge: null,
     delivery: "FREE delivery Tomorrow",
     stock: "In Stock",
-    image: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400&q=80",
+    image: "/images/adidas-ultraboost-1.jpg",
     images: [
-      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400&q=80"
+      "/images/adidas-ultraboost-1.jpg"
     ],
     features: [
       "BOOST midsole returns energy with every step",
