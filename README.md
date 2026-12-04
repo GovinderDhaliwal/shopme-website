@@ -159,6 +159,13 @@ aws s3api get-bucket-lifecycle-configuration --bucket my-shopme-images-2026 --re
 
 ## Results
 
+### Live Demo
+👉 **[https://d2j983v37x7j2l.cloudfront.net](https://d2j983v37x7j2l.cloudfront.net)**
+
+### Website Screenshot
+
+![Shopme Website](screenshot.png)
+
 - Fully functional e-commerce static website
 - Fast page load times for global users via CloudFront edge caching
 - Secure HTTPS access with web traffic protection
