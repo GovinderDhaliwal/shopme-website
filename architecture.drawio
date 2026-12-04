@@ -1,199 +1,205 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+<mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" math="0" shadow="1">
   <root>
     <mxCell id="0" />
     <mxCell id="1" parent="0" />
 
-    <!-- ================================================================== -->
     <!-- TITLE -->
-    <!-- ================================================================== -->
-    <mxCell id="title" value="Shopme Static Website — AWS Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
-      <mxGeometry x="400" y="20" width="860" height="40" as="geometry" />
+    <mxCell id="title" value="Shopme — Serverless Global E-Commerce Website on AWS" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+      <mxGeometry x="400" y="20" width="1100" height="40" as="geometry" />
     </mxCell>
 
     <!-- ================================================================== -->
-    <!-- CI/CD — GITHUB ACTIONS (outside AWS) -->
+    <!-- INTERNET / USERS -->
     <!-- ================================================================== -->
-    <mxCell id="github_bg" value="CI/CD Pipeline" style="swimlane;startSize=25;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontStyle=1;fontSize=11;" vertex="1" parent="1">
-      <mxGeometry x="40" y="80" width="160" height="120" as="geometry" />
-    </mxCell>
-    <mxCell id="github" value="GitHub Actions" style="shape=mxgraph.azure.github;fillColor=#24292E;strokeColor=none;fontColor=#24292E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="95" y="110" width="50" height="50" as="geometry" />
+    <mxCell id="users" value="Users&#xa;(Global)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#232F3E;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.user;" vertex="1" parent="1">
+      <mxGeometry x="60" y="340" width="60" height="60" as="geometry" />
     </mxCell>
 
     <!-- ================================================================== -->
-    <!-- USERS -->
+    <!-- GITHUB ACTIONS -->
     <!-- ================================================================== -->
-    <mxCell id="users" value="Users (Global)" style="shape=mxgraph.aws4.user;fillColor=#232F3E;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="95" y="270" width="50" height="50" as="geometry" />
+    <mxCell id="github_box" value="CI/CD" style="swimlane;startSize=25;fillColor=#f5f5f5;strokeColor=#9E9E9E;fontColor=#333333;fontStyle=1;fontSize=11;rounded=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="160" width="140" height="120" as="geometry" />
+    </mxCell>
+    <mxCell id="github" value="GitHub&#xa;Actions" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#232F3E;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.traditional_server;" vertex="1" parent="1">
+      <mxGeometry x="80" y="190" width="60" height="60" as="geometry" />
     </mxCell>
 
     <!-- ================================================================== -->
-    <!-- PRIMARY REGION — us-east-1 -->
+    <!-- PRIMARY REGION us-east-1 -->
     <!-- ================================================================== -->
-    <mxCell id="primary_region" value="AWS Region: us-east-1 (N. Virginia) — Primary" style="swimlane;startSize=30;fillColor=#E8F4FB;strokeColor=#0073BB;fontColor=#0073BB;fontStyle=1;fontSize=12;rounded=1;" vertex="1" parent="1">
-      <mxGeometry x="260" y="80" width="860" height="560" as="geometry" />
+    <mxCell id="primary_region" value="AWS Region: us-east-1 (N. Virginia) — Primary" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=#E6F7F8;verticalAlign=top;align=center;spacingTop=25;fontColor=#00A4A6;dashed=0;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="230" y="80" width="940" height="580" as="geometry" />
     </mxCell>
 
     <!-- WAF -->
-    <mxCell id="waf" value="AWS WAF&#xa;Web ACL&#xa;(SQL Injection Protection)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;fillColor=#DD344C;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="330" y="120" width="60" height="60" as="geometry" />
+    <mxCell id="waf" value="AWS WAF&#xa;Web ACL" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#DD344C;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;" vertex="1" parent="1">
+      <mxGeometry x="300" y="310" width="60" height="60" as="geometry" />
     </mxCell>
 
     <!-- CloudFront -->
-    <mxCell id="cloudfront" value="Amazon CloudFront&#xa;Distribution&#xa;(Global CDN)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;fillColor=#8C4FFF;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="530" y="120" width="60" height="60" as="geometry" />
+    <mxCell id="cloudfront" value="Amazon&#xa;CloudFront" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#8C4FFF;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" vertex="1" parent="1">
+      <mxGeometry x="470" y="310" width="60" height="60" as="geometry" />
     </mxCell>
 
-    <!-- OAC Website -->
-    <mxCell id="oac_website" value="OAC&#xa;(Website)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.general;fillColor=#E7157B;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=9;" vertex="1" parent="1">
-      <mxGeometry x="490" y="280" width="40" height="40" as="geometry" />
-    </mxCell>
-
-    <!-- OAC Images -->
-    <mxCell id="oac_images" value="OAC&#xa;(Images)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.general;fillColor=#E7157B;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=9;" vertex="1" parent="1">
-      <mxGeometry x="690" y="280" width="40" height="40" as="geometry" />
+    <!-- CloudFront Edge -->
+    <mxCell id="edge" value="Edge&#xa;Locations" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#8C4FFF;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" vertex="1" parent="1">
+      <mxGeometry x="470" y="160" width="50" height="50" as="geometry" />
     </mxCell>
 
     <!-- S3 Website Bucket -->
-    <mxCell id="s3_website" value="Amazon S3&#xa;Website Bucket&#xa;(my-shopme-website-2026)&#xa;&#xa;• Static Website Hosting&#xa;• Versioning Enabled&#xa;• Transfer Acceleration" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#3F8624;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="430" y="400" width="60" height="60" as="geometry" />
+    <mxCell id="s3_web" value="Amazon S3&#xa;Website Bucket&#xa;(Static Hosting&#xa;+ Versioning)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#3F8624;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="680" y="200" width="60" height="60" as="geometry" />
     </mxCell>
 
     <!-- S3 Images Bucket -->
-    <mxCell id="s3_images" value="Amazon S3&#xa;Images Bucket&#xa;(my-shopme-images-2026)&#xa;&#xa;• Versioning Enabled&#xa;• Transfer Acceleration&#xa;• Lifecycle: 60d→IA, 180d→Glacier" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#3F8624;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="650" y="400" width="60" height="60" as="geometry" />
+    <mxCell id="s3_img" value="Amazon S3&#xa;Images Bucket&#xa;(Versioning +&#xa;Lifecycle Rules)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#3F8624;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="680" y="420" width="60" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- S3 Lifecycle badge -->
+    <mxCell id="lifecycle" value="Lifecycle Rules&#xa;60d → Standard-IA&#xa;180d → Glacier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;align=center;" vertex="1" parent="1">
+      <mxGeometry x="760" y="430" width="130" height="45" as="geometry" />
+    </mxCell>
+
+    <!-- OAC Website -->
+    <mxCell id="oac_web" value="OAC" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#E7157B;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.general;" vertex="1" parent="1">
+      <mxGeometry x="590" y="215" width="40" height="40" as="geometry" />
+    </mxCell>
+
+    <!-- OAC Images -->
+    <mxCell id="oac_img" value="OAC" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#E7157B;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.general;" vertex="1" parent="1">
+      <mxGeometry x="590" y="435" width="40" height="40" as="geometry" />
     </mxCell>
 
     <!-- IAM Role -->
-    <mxCell id="iam_role" value="IAM Role&#xa;S3 Replication Role&#xa;(Read Source / Write Dest)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.role;fillColor=#DD344C;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="850" y="400" width="60" height="60" as="geometry" />
+    <mxCell id="iam" value="IAM Role&#xa;(Replication)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#DD344C;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.role;" vertex="1" parent="1">
+      <mxGeometry x="920" y="310" width="60" height="60" as="geometry" />
     </mxCell>
 
     <!-- CloudWatch -->
-    <mxCell id="cloudwatch" value="Amazon CloudWatch&#xa;Dashboard&#xa;(Requests + Metrics)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;fillColor=#E7157B;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="980" y="120" width="60" height="60" as="geometry" />
-    </mxCell>
-
-    <!-- S3 Lifecycle label — Website -->
-    <mxCell id="lifecycle_website" value="Lifecycle Rules&#xa;60d → Standard-IA&#xa;180d → Glacier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;align=center;" vertex="1" parent="1">
-      <mxGeometry x="400" y="530" width="130" height="50" as="geometry" />
+    <mxCell id="cloudwatch" value="Amazon&#xa;CloudWatch&#xa;Dashboard" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#E7157B;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;" vertex="1" parent="1">
+      <mxGeometry x="1060" y="310" width="60" height="60" as="geometry" />
     </mxCell>
 
     <!-- ================================================================== -->
-    <!-- DR REGION — us-west-2 -->
+    <!-- DR REGION us-west-2 -->
     <!-- ================================================================== -->
-    <mxCell id="dr_region" value="AWS Region: us-west-2 (Oregon) — Disaster Recovery" style="swimlane;startSize=30;fillColor=#FEF9E7;strokeColor=#F39C12;fontColor=#F39C12;fontStyle=1;fontSize=12;rounded=1;" vertex="1" parent="1">
-      <mxGeometry x="260" y="700" width="860" height="220" as="geometry" />
+    <mxCell id="dr_region" value="AWS Region: us-west-2 (Oregon) — Disaster Recovery" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#F39C12;fillColor=#FEF9E7;verticalAlign=top;align=center;spacingTop=25;fontColor=#F39C12;dashed=0;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="230" y="720" width="940" height="230" as="geometry" />
     </mxCell>
 
-    <!-- S3 Website DR Bucket -->
-    <mxCell id="s3_website_dr" value="Amazon S3&#xa;Website DR Bucket&#xa;(my-shopme-website-dr-2026)&#xa;&#xa;• Versioning Enabled&#xa;• Replication Destination" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#3F8624;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="430" y="750" width="60" height="60" as="geometry" />
+    <!-- S3 Website DR -->
+    <mxCell id="s3_web_dr" value="Amazon S3&#xa;Website DR Bucket&#xa;(Replication Dest.)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#3F8624;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="560" y="800" width="60" height="60" as="geometry" />
     </mxCell>
 
-    <!-- S3 Images DR Bucket -->
-    <mxCell id="s3_images_dr" value="Amazon S3&#xa;Images DR Bucket&#xa;(my-shopme-images-dr-2026)&#xa;&#xa;• Versioning Enabled&#xa;• Replication Destination" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#3F8624;strokeColor=none;fontColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=10;" vertex="1" parent="1">
-      <mxGeometry x="650" y="750" width="60" height="60" as="geometry" />
+    <!-- S3 Images DR -->
+    <mxCell id="s3_img_dr" value="Amazon S3&#xa;Images DR Bucket&#xa;(Replication Dest.)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#3F8624;labelBackgroundColor=#ffffff;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="760" y="800" width="60" height="60" as="geometry" />
     </mxCell>
 
     <!-- ================================================================== -->
-    <!-- ARROWS / CONNECTIONS -->
+    <!-- CONNECTIONS -->
     <!-- ================================================================== -->
 
-    <!-- GitHub → S3 Website (deploy) -->
-    <mxCell id="e_github_s3" value="aws s3 sync" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;fontSize=9;" edge="1" source="github" target="s3_website" parent="1">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-
-    <!-- GitHub → S3 Images (sync images) -->
-    <mxCell id="e_github_images" value="aws s3 sync images/" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;strokeColor=#666666;dashed=1;fontSize=9;" edge="1" source="github" target="s3_images" parent="1">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-
-    <!-- Users → CloudFront -->
-    <mxCell id="e_users_cf" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;exitDx=0;exitDy=0;strokeColor=#0073BB;fontColor=#0073BB;fontSize=9;fontStyle=1;" edge="1" source="users" target="cloudfront" parent="1">
+    <!-- Users → WAF -->
+    <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#0073BB;strokeWidth=2;fontColor=#0073BB;fontStyle=1;fontSize=10;" edge="1" source="users" target="waf" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
     <!-- WAF → CloudFront -->
-    <mxCell id="e_waf_cf" value="Inspect every&#xa;request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#DD344C;fontSize=9;" edge="1" source="waf" target="cloudfront" parent="1">
+    <mxCell id="e2" value="Filtered&#xa;traffic" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DD344C;strokeWidth=2;fontColor=#DD344C;fontSize=10;" edge="1" source="waf" target="cloudfront" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
-    <!-- CloudFront → OAC Website -->
-    <mxCell id="e_cf_oac_web" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8C4FFF;fontSize=9;" edge="1" source="cloudfront" target="oac_website" parent="1">
+    <!-- CloudFront → Edge -->
+    <mxCell id="e3" value="Cache" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8C4FFF;strokeWidth=1;fontColor=#8C4FFF;fontSize=10;dashed=1;" edge="1" source="cloudfront" target="edge" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
-    <!-- CloudFront → OAC Images -->
-    <mxCell id="e_cf_oac_img" value="/images/*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8C4FFF;fontSize=9;" edge="1" source="cloudfront" target="oac_images" parent="1">
+    <!-- CloudFront → OAC Web -->
+    <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8C4FFF;strokeWidth=2;" edge="1" source="cloudfront" target="oac_web" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
-    <!-- OAC Website → S3 Website -->
-    <mxCell id="e_oac_web_s3" value="SigV4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#3F8624;fontSize=9;" edge="1" source="oac_website" target="s3_website" parent="1">
+    <!-- CloudFront → OAC Img -->
+    <mxCell id="e5" value="/images/*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8C4FFF;strokeWidth=2;fontColor=#8C4FFF;fontSize=10;" edge="1" source="cloudfront" target="oac_img" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
-    <!-- OAC Images → S3 Images -->
-    <mxCell id="e_oac_img_s3" value="SigV4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#3F8624;fontSize=9;" edge="1" source="oac_images" target="s3_images" parent="1">
+    <!-- OAC Web → S3 Website -->
+    <mxCell id="e6" value="SigV4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#3F8624;strokeWidth=2;fontColor=#3F8624;fontSize=10;" edge="1" source="oac_web" target="s3_web" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- OAC Img → S3 Images -->
+    <mxCell id="e7" value="SigV4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#3F8624;strokeWidth=2;fontColor=#3F8624;fontSize=10;" edge="1" source="oac_img" target="s3_img" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- GitHub → S3 Website -->
+    <mxCell id="e8" value="aws s3 sync" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#666666;strokeWidth=1;fontColor=#666666;fontSize=10;dashed=1;" edge="1" source="github" target="s3_web" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- GitHub → S3 Images -->
+    <mxCell id="e9" value="sync images/" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#666666;strokeWidth=1;fontColor=#666666;fontSize=10;dashed=1;" edge="1" source="github" target="s3_img" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- IAM → S3 Website -->
+    <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DD344C;strokeWidth=1;dashed=1;" edge="1" source="iam" target="s3_web" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- IAM → S3 Images -->
+    <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DD344C;strokeWidth=1;dashed=1;" edge="1" source="iam" target="s3_img" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
     <!-- CloudFront → CloudWatch -->
-    <mxCell id="e_cf_cw" value="Metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#E7157B;dashed=1;fontSize=9;" edge="1" source="cloudfront" target="cloudwatch" parent="1">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-
-    <!-- S3 Website → CloudWatch -->
-    <mxCell id="e_s3web_cw" value="Request metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#E7157B;dashed=1;fontSize=9;" edge="1" source="s3_website" target="cloudwatch" parent="1">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-
-    <!-- IAM Role → S3 Website (replication) -->
-    <mxCell id="e_iam_s3web" value="Assumes role" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DD344C;dashed=1;fontSize=9;" edge="1" source="iam_role" target="s3_website" parent="1">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-
-    <!-- IAM Role → S3 Images (replication) -->
-    <mxCell id="e_iam_s3img" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#DD344C;dashed=1;fontSize=9;" edge="1" source="iam_role" target="s3_images" parent="1">
+    <mxCell id="e12" value="Metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#E7157B;strokeWidth=1;fontColor=#E7157B;fontSize=10;dashed=1;" edge="1" source="cloudfront" target="cloudwatch" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
     <!-- S3 Website → S3 Website DR (CRR) -->
-    <mxCell id="e_crr_website" value="S3 Cross-Region Replication&#xa;(ReplicateWebsiteToDR)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#F39C12;strokeWidth=2;fontColor=#F39C12;fontStyle=1;fontSize=9;" edge="1" source="s3_website" target="s3_website_dr" parent="1">
+    <mxCell id="e13" value="S3 Cross-Region Replication" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#F39C12;strokeWidth=3;fontColor=#F39C12;fontStyle=1;fontSize=10;" edge="1" source="s3_web" target="s3_web_dr" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
     <!-- S3 Images → S3 Images DR (CRR) -->
-    <mxCell id="e_crr_images" value="S3 Cross-Region Replication&#xa;(ReplicateImagesToDR)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#F39C12;strokeWidth=2;fontColor=#F39C12;fontStyle=1;fontSize=9;" edge="1" source="s3_images" target="s3_images_dr" parent="1">
+    <mxCell id="e14" value="S3 Cross-Region Replication" style="edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#F39C12;strokeWidth=3;fontColor=#F39C12;fontStyle=1;fontSize=10;" edge="1" source="s3_img" target="s3_img_dr" parent="1">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
 
     <!-- ================================================================== -->
     <!-- LEGEND -->
     <!-- ================================================================== -->
-    <mxCell id="legend_bg" value="Legend" style="swimlane;startSize=25;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontStyle=1;fontSize=11;" vertex="1" parent="1">
-      <mxGeometry x="40" y="700" width="200" height="180" as="geometry" />
+    <mxCell id="legend" value="Legend" style="swimlane;startSize=25;fillColor=#f5f5f5;strokeColor=#9E9E9E;fontColor=#333333;fontStyle=1;fontSize=11;rounded=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="720" width="180" height="210" as="geometry" />
     </mxCell>
-    <mxCell id="l1" value="── HTTPS traffic (users)" style="text;html=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#0073BB;align=left;" vertex="1" parent="1">
-      <mxGeometry x="50" y="730" width="180" height="20" as="geometry" />
+    <mxCell id="l1" value="━━ HTTPS user traffic" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#0073BB;align=left;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="50" y="750" width="160" height="20" as="geometry" />
     </mxCell>
-    <mxCell id="l2" value="── WAF inspection" style="text;html=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#DD344C;align=left;" vertex="1" parent="1">
-      <mxGeometry x="50" y="752" width="180" height="20" as="geometry" />
+    <mxCell id="l2" value="━━ WAF filtered traffic" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#DD344C;align=left;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="50" y="772" width="160" height="20" as="geometry" />
     </mxCell>
-    <mxCell id="l3" value="── CloudFront → S3 (OAC/SigV4)" style="text;html=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#3F8624;align=left;" vertex="1" parent="1">
-      <mxGeometry x="50" y="774" width="180" height="20" as="geometry" />
+    <mxCell id="l3" value="━━ CloudFront → S3 (OAC)" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#3F8624;align=left;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="50" y="794" width="160" height="20" as="geometry" />
     </mxCell>
-    <mxCell id="l4" value="-- - GitHub CI/CD deploy" style="text;html=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#666666;align=left;" vertex="1" parent="1">
-      <mxGeometry x="50" y="796" width="180" height="20" as="geometry" />
+    <mxCell id="l4" value="╌╌ GitHub CI/CD deploy" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;align=left;" vertex="1" parent="1">
+      <mxGeometry x="50" y="816" width="160" height="20" as="geometry" />
     </mxCell>
-    <mxCell id="l5" value="── Cross-Region Replication (DR)" style="text;html=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#F39C12;align=left;fontStyle=1;" vertex="1" parent="1">
-      <mxGeometry x="50" y="818" width="180" height="20" as="geometry" />
+    <mxCell id="l5" value="╌╌ Metrics / monitoring" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#E7157B;align=left;" vertex="1" parent="1">
+      <mxGeometry x="50" y="838" width="160" height="20" as="geometry" />
     </mxCell>
-    <mxCell id="l6" value="-- - Metrics / monitoring" style="text;html=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#E7157B;align=left;" vertex="1" parent="1">
-      <mxGeometry x="50" y="840" width="180" height="20" as="geometry" />
+    <mxCell id="l6" value="━━ Cross-Region Replication" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#F39C12;align=left;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="50" y="860" width="160" height="20" as="geometry" />
+    </mxCell>
+    <mxCell id="l7" value="╌╌ IAM role association" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#DD344C;align=left;" vertex="1" parent="1">
+      <mxGeometry x="50" y="882" width="160" height="20" as="geometry" />
     </mxCell>
 
   </root>
